@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "as_of": "2026-11-15",
+  "as_of": "2026-12-07",
   "register": "Forward-looking. No current-state numbers appear on this page \u2014 those live in `docs/critical/REPO_STATE.md` and on the Goals & tasks page, and change faster than prose can track.",
   "sources": [
     {
@@ -545,51 +545,71 @@
     }
   },
   "risk_ladder": {
-    "title": "The risk ladder \u2014 tiers entered by signature",
+    "title": "The risk ladder — five tiers entered by signature",
     "lede": {
-      "technical": "Per the owner decision of 2026-09-13: risk is uncapped in demo. Every live tier is entered by explicit owner sign-off, and the tier's cap is named in that sign-off. Caps are not applied automatically and not applied in advance.",
-      "plain": "In demo there are no limits at all. Every step up with real money is taken deliberately, in writing, and the limit for that step is written down at the same time \u2014 not before, and not by a machine."
+      "technical": "Per the owner decision of 2026-09-13 and the 5-Tier Governance Specification (`config.tier_def` / `config.instance_goal`): risk is uncapped in `T0_CRUCIBLE`, while every live tier (`T1_AUDIT` through `T4_INSTITUTIONAL`) is entered only by explicit two-step owner sign-off (`config.change_log`) naming the tier cap, compounding policy, and supporting `AUDIT-v1` evidence. Evidence gates never loosen; risk caps scale.",
+      "plain": "In demo there are no risk limits so strategies can be pushed until they break. Every live tier from $100 plumbing audit up to institutional scale is entered deliberately, in writing, with its drawdown cap, truth standard, and compounding rule named at entry — never silently or by automation."
     },
     "columns": [
       "Tier",
-      "Capital",
-      "Risk posture",
+      "Capital band",
+      "Return-rate & risk posture",
+      "Truth & execution bar (`AUDIT-v1` · `S2` · `S3`)",
       "Entered by"
     ],
     "rows": [
       [
-        "**Demo**",
+        "**T0 — Crucible / Shadow** (`T0_CRUCIBLE`)",
         "$0 real",
-        "**No caps.** Maximum aggression, maximum learning. Break it deliberately. Find out what the strategy does in its worst regime at sizes you would never risk live",
-        "Default state \u2014 no sign-off needed"
+        "**Uncapped drawdown.** Pre-qualification bar: net `E[R] >= +0.10R` after realistic `F1–F3` costs; brick Walk-Forward OOS Sharpe `>= 0.30`. Break strategies deliberately in demo/shadow.",
+        "`min_truth_verdict = ANY`; pre-registered hypothesis card; zero look-ahead defects; end-to-end S1 -> S3 -> S2 parity and breaker drills. Simulated counterfactual R-curve (`INC-v1`).",
+        "Default state — no sign-off needed"
       ],
       [
-        "**Proving**",
-        "~$100",
-        "Deliberately generous. The account is tuition; the objective is a working loop, not preservation",
-        "Owner sign-off, cap named at entry"
+        "**T1 — Plumbing & Truth Audit** (`T1_AUDIT`)",
+        "$100 – $999",
+        "**Fidelity bar (not $ PnL).** Max trailing drawdown `<= 15%`. Realised mean R within `+-0.15R` of backtest (`< 20%` slippage drift) over `>= 30` closed live trades & `>= 4` weeks. `fixed_tuition` sizing.",
+        "100% of active roster audited under Dual-Lens `AUDIT-v1` (target `min_truth_verdict = PROBATION`; retire `designated` overrides lacking edge); 0 unexplained reconciliation drift; S2 `priceBound` & post-fill geometry guard active; 100% `finance.cash_movement` tracking.",
+        "Two-step owner sign-off (`oanda-live-personal` starts in `audit_watch`)"
       ],
       [
-        "**Compounding**",
-        "post-funding",
-        "Set at entry, on evidence. Tightens from the Proving posture",
-        "Owner sign-off, cap named at entry"
+        "**T2 — Edge & Rate Proving** (`T2_PROVING`)",
+        "$1,000 – $9,999",
+        "**Rate bar:** `>= 15%/yr` floor, **25–30%/yr target** (`27.5%/yr`) deposit-neutral TWRR across `>= 100` closed live trades & `>= 3` months; Book Sharpe `>= 0.75`; MaxDD `<= 15%`.",
+        "`>= 3` `VERIFIED_EDGE` uncorrelated bricks (pairwise R-corr `< 0.35`); daily `$0.00` unexplained equity drift; `< 1h` automated recovery; `high_water_step` compounding with optional `5%` reserve split above HWM.",
+        "Two-step owner sign-off, cap & evidence named at entry"
       ],
       [
-        "**Protecting**",
-        "approaching target",
-        "Materially tighter. Recovery arithmetic now dominates",
-        "Owner sign-off, cap named at entry"
+        "**T3 — Active Compounding** (`T3_COMPOUNDING`)",
+        "$10,000 – $250,000+",
+        "**Sustained bar:** **20–30%+/yr** (`25%/yr` target) deposit-neutral TWRR; Book Sharpe `>= 1.05`; Calmar `>= 1.50`; MaxDD `<= 12%`; profit/dollar deposited trending `1.5x–3.5x` toward `$200k` net profit.",
+        "`>= 5` `VERIFIED_EDGE` bricks across `>= 2` mechanisms/asset classes; `>= 1` adverse regime stretch survived within DD cap; Stage 2 host reliability; high-water compounding with asymmetric DD ratchets & `10%` hardware/capital reserve split.",
+        "Two-step owner sign-off, cap & evidence named at entry"
+      ],
+      [
+        "**T4 — Institutional Bar** (`T4_INSTITUTIONAL`)",
+        "$1,000,000+",
+        "**Institutional bar:** **15–25%+/yr** (`20%/yr` target) net TWRR; Net Sharpe `>= 1.35`; Sortino `>= 2.0`; Calmar `>= 2.0`; MaxDD `<= 8%`; daily 99% CVaR `<= 1.25%`.",
+        "Every active strategy capacity-certified (`Capacity_USD > allocation`); tail-correlation stress-tested; S2 liquidity-aware slicing & implementation shortfall `< 0.15R`; HA active/standby host; `continuous_kelly` & scheduled reserve sweeps.",
+        "Two-step owner sign-off, institutional mandate & cap named"
       ]
     ],
     "rules": [
       {
         "title": "A tier is never entered silently",
-        "text": "No automation promotes capital to the next tier. The owner signs, and the signature names the cap, the date and the evidence relied on."
+        "text": "No automation promotes capital or tightens live admission to `enforce`. Every transition writes a versioned `config.instance_goal` row and requires explicit two-step owner confirmation in `config.change_log` naming the cap, date, and evidence relied on."
       },
       {
-        "title": "Demo is not a lesser version of live \u2014 it is a different instrument",
-        "text": "Its job is to produce the knowledge that live trading is too expensive to buy. Uncapped demo is not recklessness; refusing to push demo to destruction is the waste."
+        "title": "Demo is not a lesser version of live — it is a different instrument",
+        "text": "Its job is to produce the knowledge that live trading is too expensive to buy. Uncapped `T0_CRUCIBLE` is not recklessness; refusing to push demo to destruction is the waste."
+      },
+      {
+        "title": "AUDIT-v1 Dual-Lens Truth Standard (6 Traditional + 7 Structural)",
+        "text": "Every strategy is scored across **Lens A (Traditional)** — `net_expectancy_r`, `oos_sharpe`, `oos_is_retention`, `net_profit_factor`, `p95_loss_r`, `e2_breadth_pass` — and **Lens B (Structural)** — `payer_clarity_score` (`E1`), `friction_consumption_ratio` & `breakeven_spread_mult`, `live_r_drift_ks` (`n >= 20`), `counterfactual_p_val`, `fragility_index`, `marginal_book_sharpe`, `capacity_tier_max` — into `VERIFIED_EDGE`, `PROBATION`, `INCUBATOR_ONLY`, or `FAIL_RETIRE`."
+      },
+      {
+        "title": "Deposit-neutral compounding & high-water reserve split",
+        "text": "`finance.v_instance_compounding` strictly separates **Net Deposits**, **Deposit-Neutral TWRR**, and **Cumulative Net Profit**, keeping unmeasured figures `NULL` (never `0`). When `risk.compounding.reserve_split_pct > 0`, `X%` of positive **high-water net profit** is earmarked once and excluded from riskable equity without double-counting across drawdowns."
       }
     ]
   },

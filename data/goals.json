@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "as_of": "2026-10-20",
-  "current_period": "2026-10",
+  "as_of": "2026-12-07",
+  "current_period": "2026-12",
   "status_vocabulary": {
     "done": {
       "label": "Done",
@@ -91,6 +91,15 @@
       "summary": "Forward practice track record running on Computer 4. Strategy House v2 & Weak-Voters Committee in-sample qualification underway; 2023-2026 one-shot out-of-sample reserve intact.",
       "plain": "A long enough run of honest results that somebody else would take it seriously. Buyers underwrite an equity curve first and inspect the engineering second.",
       "falsifier": "A curve with a gap, a restatement, or an unexplained parameter change in the middle is not a track record."
+    },
+    {
+      "id": "M5",
+      "name": "5-Tier Governance, AUDIT-v1 & Per-Instance Goal Pane",
+      "state": "in_progress",
+      "date": null,
+      "summary": "Per-instance tier contracts (`config.tier_def` T0–T4, `config.instance_goal`), Dual-Lens Strategy Truth Audit (`AUDIT-v1` across 6 Traditional + 7 Structural metrics), deposit-neutral compounding (`finance.v_instance_compounding`), and S1/S2/S3 runtime hooks wired through frozen `settings_snapshot.json` keys (`oanda-live-personal` initialized in `T1_AUDIT` / `audit_watch`).",
+      "plain": "Every trading instance carries an explicit contract separating capital deposited, deposit-neutral return rate, and cumulative net profit, auditing every strategy across math and structural truth while driving S1, S2, and S3 work from real measured gates.",
+      "falsifier": "If an unmeasured metric renders as 0, if `oanda-live-personal` switches to `enforce` without two-step owner sign-off, or if any snapshot breaks `settings_snapshot.schema.json` (`Invariant I10`), M5 is not met."
     }
   ],
   "goals": [
@@ -1131,6 +1140,42 @@
           "role": "none"
         }
       ]
+    },
+    {
+      "id": "G-029",
+      "title": "Deploy 5-Tier Governance, AUDIT-v1 Truth Audit & Per-Instance Goal Pane",
+      "kind": "macro",
+      "horizon": "month",
+      "period": "2026-12",
+      "status": "in_progress",
+      "metric": {
+        "name": "Tier governance build layers verified",
+        "current": 5,
+        "target": 5,
+        "unit": "layers",
+        "note": "Migration 033 schema + contracts, AUDIT-v1 live roster audit, /api/v1/goals engine, #/goals Goal Pane UI, and S1/S2/S3 dev runtime hooks complete; awaiting DB migration apply & owner T1 review."
+      },
+      "why": "On `oanda-live-personal`, 4 of 7 enabled strategies are `designated` overrides without unified structural vetting, and account balances cannot separate deposits from returns. Tier governance ties `config.tier_def` (`T0`–`T4`), `config.instance_goal`, `research.strategy_truth_audit`, `finance.v_instance_compounding`, and `ops.instance_goal_work` into one auditable loop under the frozen `settings_snapshot.schema.json` contract (`Invariant I10`).",
+      "plain": "Give every trading instance a clear tier contract from $0 crucible through $100 plumbing audit up to active compounding, score every strategy on both quantitative math and structural truth, and keep net deposits strictly separate from earned profit.",
+      "definition_of_done": "Migration `033_tier_and_instance_goals.sql` passes all acceptance and `settings_snapshot.schema.json` checks; `oanda-live-personal` starts safely in `T1_AUDIT` (`audit_watch`); `AUDIT-v1` persists scorecards to `research.strategy_truth_audit`; `/api/v1/goals/*` and `#/goals` enforce honest `NULL`s and two-step sign-off; and S3/S2/S1 runtime hooks honour snapshot tier settings.",
+      "dependencies": [
+        {
+          "system": "system-1",
+          "role": "owner",
+          "need": "Execute Dual-Lens `AUDIT-v1` (`src/vetting/truth_audit.py`) across active and candidate strategies, persist to `research.strategy_truth_audit`, and prioritize `ops.instance_goal_work` items via `goal_work_consumer.py`."
+        },
+        {
+          "system": "system-2",
+          "role": "required",
+          "need": "Host migration `033_tier_and_instance_goals.sql`, serve `/api/v1/goals/*` and `#/goals` Goal Pane in telemetry, and enforce S2 Hand `exec.tier.require_price_bound` + post-fill geometry sanity (`tier_exec_guard.py`)."
+        },
+        {
+          "system": "system-3",
+          "role": "required",
+          "need": "Enforce `tier.admission_mode` (`audit_watch` vs `enforce`), `tier.min_truth_verdict`, and `risk.compounding.*` reserve ear-marks (`tier_gate.py`) from published `settings_snapshot.json` without reading `finance.*` (`Invariant I10`)."
+        }
+      ],
+      "blocked_by": null
     }
   ],
   "tasks": [
@@ -3038,6 +3083,78 @@
       "title": "Systematic evaluation: Classic indicators KILLED, Committee PROMISING",
       "detail": "Tested classic technical rules (EMA, Donchian, Bollinger) and killed them; verified Weak-Voters Committee (H-20261019-04) as PROMISING.",
       "evidence": "research.trial_ledger rows 8-11; commit 2204585",
+      "priority": "high",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-01",
+      "system": "system-2",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "in_progress",
+      "title": "Author & verify PostgreSQL migration 033_tier_and_instance_goals.sql under Invariant I10",
+      "detail": "Create config.tier_def (T0-T4), config.instance_goal, 6 runtime tier setting_defs, research.strategy_truth_audit, finance.v_instance_compounding (all 6 PaLM TWRR edge cases), ops.instance_goal_check/work, and validate resolved snapshots against settings_snapshot.schema.json.",
+      "evidence": "telemetry-server/migrations/033_tier_and_instance_goals.sql; telemetry-server/test_migration_033_contract.py",
+      "priority": "high",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-02",
+      "system": "system-1",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "done",
+      "title": "Build Dual-Lens AUDIT-v1 Strategy Truth Auditor & audit live roster",
+      "detail": "Implemented 6 Traditional + 7 Structural truth checks in systems/brain/src/vetting/truth_audit.py and audited all 7 active strategies on oanda-live-personal (0 VERIFIED_EDGE, 0 PROBATION, 5 INCUBATOR_ONLY, 2 FAIL_RETIRE).",
+      "evidence": "C:/SB/data/artifacts/system1/truth_audit/live_roster_audit_v1.json; test_truth_audit.py (19/19 pass)",
+      "priority": "high",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-03",
+      "system": "system-2",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "done",
+      "title": "Build Goal Engine (/api/v1/goals/*) and Per-Instance Goal Pane (#/goals)",
+      "detail": "Implemented goal_engine.py, routes/goals.py, and telemetry-dashboard Goals.tsx + OverviewGoalStrip with strict X-SB-Instance scoping, honest NULL handling, and two-step owner sign-off.",
+      "evidence": "test_goals_api.py (10/10 pass); goals.test.mjs (12/12 pass); npx tsc --noEmit exit 0",
+      "priority": "high",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-04",
+      "system": "system-3",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "done",
+      "title": "Wire S3 Guardian tier admission gate & high-water reserve compounding",
+      "detail": "Implemented dev/systems/guardian/src/ams/gate/tier_gate.py reading settings_snapshot.json keys without touching finance.* (audit_watch vs enforce + fixed_tuition / high_water_step reserve deduction).",
+      "evidence": "test_tier_gate_and_compounding.py (11/11 pass; 157/157 full Guardian suite)",
+      "priority": "high",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-05",
+      "system": "system-1",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "done",
+      "title": "Wire S1 Brain goal-driven work consumer (ops.instance_goal_work)",
+      "detail": "Implemented dev/systems/brain/src/vetting/goal_work_consumer.py mapping open s1 work rows into executable truth-audit, uncorrelated-brick, and capacity-stress jobs.",
+      "evidence": "test_goal_work_consumer.py (3/3 pass; 22/22 pass)",
+      "priority": "medium",
+      "urgency": "immediate"
+    },
+    {
+      "id": "T-TIER-06",
+      "system": "system-2",
+      "goal": "G-029",
+      "period": "2026-W50",
+      "status": "done",
+      "title": "Wire S2 Hand tier execution priceBound & post-fill geometry guard",
+      "detail": "Implemented dev/systems/hand/src/system2/execution/tier_exec_guard.py enforcing exec.tier.require_price_bound on MARKET dispatch and detecting GEOMETRY_INVERTED post-fill.",
+      "evidence": "test_tier_exec_guard.py (5/5 pass; 103/103 full Hand suite)",
       "priority": "high",
       "urgency": "immediate"
     }
